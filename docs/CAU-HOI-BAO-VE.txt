@@ -1,0 +1,116 @@
+25 CÂU HỎI BẢO VỆ VÀ GỢI Ý TRẢ LỜI
+Hãy che đáp án, tự nói lại và chỉ được hàm/file liên quan trong dự án.
+
+1. DOM là gì?
+DOM là cấu trúc đối tượng biểu diễn trang HTML; JavaScript dùng nó để tìm,
+tạo và sửa phần tử. render.js dùng createElement, appendChild, textContent.
+
+2. querySelector trả về gì nếu không tìm được phần tử?
+Trả về null, không phải một phần tử rỗng. Gọi thuộc tính trên null có thể lỗi.
+
+3. textContent và innerHTML khác nhau thế nào?
+textContent đặt văn bản; innerHTML phân tích chuỗi thành HTML. Dữ liệu nhập
+của người dùng được đưa qua textContent để tránh HTML/script thực thi (XSS).
+
+4. Event delegation là gì và dùng ở đâu?
+Gắn listener lên phần tử cha rồi xác định nút/card con qua event.target.closest.
+main.js dùng một click listener trên document, dragdrop.js gắn lên board.
+Card được render lại vẫn hoạt động, không cần gắn listener mới cho mỗi card.
+
+5. Bubbling là gì?
+Sự kiện từ phần tử đích lan lên các phần tử cha. Đó là cơ sở của delegation.
+Capturing đi từ phía cha xuống đích; mặc định addEventListener dùng bubbling.
+
+6. event.target khác event.currentTarget thế nào?
+target là nơi sự kiện bắt đầu, có thể là span bên trong nút. currentTarget là
+phần tử có listener đang chạy, ví dụ document. closest tìm nút gần nhất.
+
+7. dataset dùng để làm gì?
+Đọc/ghi các thuộc tính data-* dưới dạng chuỗi. data-task-id được đọc qua
+dataset.taskId để nối card DOM với task trong state, không dùng title làm ID.
+
+8. Vì sao dragover phải preventDefault?
+Mặc định vùng thông thường không chấp nhận thả. preventDefault hủy hành vi
+mặc định đó để drop được phép chạy; không phải để dừng bubbling.
+
+9. dataTransfer chứa gì trong bài này?
+dragstart dùng setData('text/plain', taskId), drop dùng getData cùng kiểu.
+Chỉ truyền ID; dữ liệu thật và thao tác di chuyển nằm trong state.
+
+10. dragend có tác dụng gì?
+Dọn class kéo/highlight và ID đang kéo kể cả khi hủy hoặc thả ngoài board.
+Không nên chỉ dọn trong drop vì có tình huống drop không chạy.
+
+11. State là nguồn sự thật duy nhất nghĩa là gì?
+columns/tasks trong state quyết định giao diện. Không chỉ xóa card DOM rồi
+coi như đã xóa dữ liệu; mọi thay đổi phải cập nhật state rồi lưu và render.
+
+12. Mô tả cấu trúc state.
+Một object có version và mảng columns. Mỗi cột có id/title/isDone/tasks.
+Mỗi task có id/title/description/dueDate/priority/tags. Thứ tự mảng là thứ tự UI.
+
+13. Tại sao cần ID duy nhất thay vì dùng title hoặc index?
+Title có thể trùng/thay đổi; index đổi khi xóa/lọc/sắp xếp. UUID giữ nhận diện
+ổn định. validateBoard chặn ID trùng cả giữa các cột và task khi nhập dữ liệu.
+
+14. find/filter/findIndex/splice dùng khác nhau thế nào?
+find lấy phần tử đầu tiên; filter tạo mảng các phần tử đạt điều kiện;
+findIndex lấy chỉ số hoặc -1; splice thêm/xóa và làm thay đổi mảng gốc.
+moveTask dùng findIndex/splice; bộ lọc không splice dữ liệu thật.
+
+15. commit làm những gì?
+Tạo structuredClone(state), chạy hàm cập nhật, kiểm tra schema, chấp nhận
+state mới, thử lưu storage rồi render. Nếu validation lỗi, state cũ còn nguyên.
+Nếu lưu lỗi thì state trong phiên vẫn đổi nhưng ứng dụng cảnh báo chưa lưu.
+
+16. Vì sao localStorage cần JSON.stringify/JSON.parse?
+localStorage lưu chuỗi. stringify biến object thành chuỗi JSON; parse đọc lại
+object. Parse có thể lỗi nên phải try/catch và kiểm tra schema sau parse.
+
+17. Lần đầu chưa có dữ liệu và dữ liệu bị hỏng khác nhau thế nào?
+getItem trả null lần đầu: tạo bảng mẫu. JSON/schema lỗi: tìm bản last-good;
+nếu không có thì bảng rỗng có cảnh báo, giữ raw lỗi để tải về trước khi ghi mới.
+
+18. Nếu localStorage đầy hoặc bị chặn thì sao?
+persistBoard trả false, giao diện báo chưa lưu, vẫn dùng state trong bộ nhớ.
+Người dùng cần xuất JSON; refresh có thể mất phần chưa lưu. Không giả báo đã lưu.
+
+19. Refresh sau kéo thả giữ thứ tự bằng cách nào?
+moveTask xóa task khỏi mảng nguồn và chèn vào mảng đích, sau đó commit lưu
+toàn bộ state. Khi mở trang, loadBoard đọc JSON rồi render đúng thứ tự mảng.
+
+20. Khi chuyển trong cùng cột, vì sao xóa trước rồi mới tìm vị trí chèn?
+Xóa làm chỉ số dịch chuyển. Tìm chỉ số beforeTaskId sau khi xóa tránh lệch một
+vị trí. Nếu thả lên chính task đó thì không làm gì.
+
+21. Search kết hợp filter hoạt động thế nào?
+Một task phải thỏa từ khóa title/tag, đúng priority và điều kiện due date cùng
+lúc (AND). Search bỏ dấu/không phân biệt hoa thường. Lọc chỉ đổi view, không sửa state.
+
+22. Debounce là gì?
+Chờ người dùng dừng gõ 180 ms rồi mới render kết quả. Mỗi ký tự mới hủy timer
+cũ; tránh render nhiều lần liên tiếp. Không phải chờ 180 ms sau từng ký tự riêng.
+
+23. Tính quá hạn và 7 ngày tới như thế nào?
+Lưu ngày YYYY-MM-DD, so với ngày địa phương. Quá hạn khi ngày < hôm nay và
+cột chưa isDone. 7 ngày tới gồm hôm nay đến hôm nay + 6. Không dùng toISOString
+để lấy ngày địa phương vì có thể lệch ngày do múi giờ.
+
+24. Người dùng bàn phím và điện thoại chuyển task bằng cách nào?
+Nút Chuyển mở dialog chọn cột; Lên/Xuống đổi thứ tự. Tab/Enter điều khiển nút,
+Escape đóng dialog. Có nhãn, focus rõ, status thông báo và không chỉ dựa màu.
+
+25. Hạn chế của sản phẩm và hướng phát triển?
+Dữ liệu chỉ trong browser hiện tại; chưa đồng bộ nhóm hay đăng nhập, chưa có
+lịch sử lâu dài. Có Hoàn tác thao tác xóa trong 10 giây, nếu chưa có thay đổi mới.
+Hai tab thay đổi thì tab cũ chặn sửa, yêu cầu xuất JSON rồi reload.
+Có thể phát triển đồng bộ backend, nhiều board, lịch sử và kéo thả cảm ứng;
+đó là hướng mở rộng, ngoài yêu cầu bài HTML/CSS/JS không backend.
+
+CÁCH TỰ CHẤM MỖI CÂU (0-3 ĐIỂM)
+0: không trả lời được hoặc sai bản chất.
+1: nói đúng định nghĩa nhưng chưa giải thích được.
+2: giải thích đúng và đưa ví dụ.
+3: giải thích đúng, chỉ được code và tình huống lỗi liên quan.
+Mục tiêu học: mỗi người nói được luồng create -> commit -> save -> render,
+và phần riêng được phân công. Gửi câu trả lời của bạn để được review trực tiếp.

@@ -1,0 +1,77 @@
+KIẾN TRÚC VÀ CÁCH HỌC CODE
+
+1. CẤU TRÚC
+index.html              Cấu trúc giao diện, biểu mẫu và dialog
+css/style.css           Giao diện responsive, focus và trạng thái kéo thả
+js/state.js             Model dữ liệu, validation, CRUD và di chuyển
+js/storage.js           Đọc/lưu localStorage, bản sao hợp lệ, phục hồi lỗi
+js/render.js            Tạo DOM an toàn bằng createElement/textContent
+js/filters.js           Tìm kiếm, lọc kết hợp và debounce
+js/dragdrop.js          HTML Drag & Drop, delegation lên board
+js/main.js              Ghép module, sự kiện, modal và commit
+js/profile.js           Hồ sơ tên/email, không gian nqt và tối đa 4 thành viên
+tests/core.test.js      Kiểm tra logic độc lập DOM bằng Node test runner
+tools/serve.mjs         Máy chủ file tĩnh chỉ dùng để phát triển
+
+2. STATE
+{
+  version: 1,
+  columns: [{
+    id: 'uuid-cot', title: 'Đang làm', isDone: false,
+    tasks: [{ id: 'uuid-task', title: 'Học DOM', description: '',
+      priority: 'medium', dueDate: '2026-12-10', tags: ['JavaScript'] }]
+  }]
+}
+Các phần tử đều có ID duy nhất toàn bảng. Mảng tasks xác định thứ tự thẻ.
+Ngày lưu dạng YYYY-MM-DD theo lịch địa phương; chuỗi rỗng nghĩa là chưa có hạn.
+isDone do người dùng thiết lập, không đoán theo tên cột.
+
+3. LUỒNG DỮ LIỆU
+Người dùng thao tác
+  -> listener trong main.js hoặc dragdrop.js
+  -> commit tạo bản sao state
+  -> hàm state.js cập nhật bản sao, validation
+  -> chấp nhận state mới
+  -> persistBoard cố lưu JSON vào localStorage
+  -> renderBoard tạo lại phần board
+  -> thông báo kết quả, khôi phục focus nếu cần.
+
+Nếu thao tác/validation lỗi: state cũ được giữ. Nếu lưu thất bại: state mới
+vẫn dùng trong phiên hiện tại nhưng có cảnh báo rõ và phải xuất JSON để giữ.
+Search/filter chỉ đổi view, không xóa hoặc sửa state.
+
+4. VÍ DỤ LẦN THEO CODE
+Bấm Tạo công việc -> document click delegation -> openTask -> showModal.
+Bấm Lưu -> submit -> FormData -> commit -> saveTask -> parseTaskInput
+-> persistBoard -> renderBoard. Xem từng hàm và đặt câu hỏi nó nhận/trả gì.
+
+Kéo card -> dragstart lưu ID vào dataTransfer -> dragover preventDefault
+và highlight -> drop lấy ID, cột, thẻ đích -> commit(moveTask)
+-> remove bằng splice -> insert trước thẻ đích -> lưu -> render.
+
+5. NGUYÊN TẮC AN TOÀN VÀ LỖI THƯỜNG GẶP
+- textContent hiển thị HTML như chữ; tránh innerHTML cho title/description/tag.
+- Không gắn listener cho từng card trong render; card mới dùng delegation.
+- Chỉ làm nổi bật bằng classList trong drag; dữ liệu task phải qua commit.
+- JSON.parse nằm trong try/catch, schema kiểm tra version, ID và kiểu dữ liệu.
+- Raw lỗi giữ trong bộ nhớ phiên để tải xuống, không tự ghi đè khi load lỗi.
+- Nếu cả chính và backup lỗi, hiển thị bảng rỗng và cảnh báo; người dùng có thể
+  tải raw hoặc xuất JSON rồi mới tạo/nạp bảng mới. Không thể tự sửa mọi JSON.
+
+6. PHÂN CÔNG ĐỀ XUẤT (KHÔNG PHẢI BẰNG CHỨNG ĐÃ LÀM)
+A: state.js, storage.js, tích hợp main.js và tổng hợp báo cáo — 25%.
+B: index.html, style.css, responsive và kiểm tra bàn phím — 25%.
+C: render.js, modal CRUD task/cột, validation và hướng dẫn — 25%.
+D: dragdrop.js, filters.js, bộ test và checklist demo — 25%.
+Mỗi người thực hành thay đổi và giải thích phần mình; cập nhật tên/% theo thực tế.
+
+7. GIT/GITHUB CHO NHÓM
+Chỉ khởi tạo repository ở thư mục kanban-studio. Không đưa dữ liệu cá nhân vào Git.
+Quy trình: git init -> git add . -> git commit -m "Khoi tao Kanban Studio".
+Sau khi người dùng tự tạo repo GitHub: git remote add origin URL_CUA_NHOM.
+Tạo branch: git switch -c feature/ten-phan-viec.
+Trước khi sửa: git switch main -> git pull -> tạo/cập nhật branch.
+Commit nhỏ, mô tả việc thật; mở Pull Request, một người khác đọc rồi merge.
+Nếu conflict: đọc cả hai phía <<<<<<< / ======= / >>>>>>>,
+giữ nội dung đúng, bỏ dấu conflict, chạy test, git add và git commit.
+Không dùng reset --hard để giải quyết khi chưa hiểu; nhờ người khác review.

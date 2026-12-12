@@ -1,0 +1,35 @@
+CHECKLIST KIỂM THỬ THỦ CÔNG
+Các mục dưới đây để nhóm tự chạy lại trên máy bảo vệ; không phải mọi mục đã
+được kiểm tra tự động. Xem KET-QUA-KIEM-THU.txt để biết bằng chứng chạy thực tế.
+
+[ ] Lần đầu mở có 4 cột, 9 task mẫu và thống kê phù hợp.
+[ ] Xóa hết cột, refresh vẫn là bảng rỗng; tạo cột mới được.
+[ ] Tên cột rỗng, toàn khoảng trắng, trùng tên/bỏ dấu, quá 40 ký tự.
+[ ] Đổi tên cột; đánh dấu/bỏ đánh dấu cột hoàn thành, thống kê thay đổi.
+[ ] Xóa cột có task: Hủy giữ nguyên; Xóa loại bỏ toàn bộ task đúng cột.
+[ ] Tạo task đủ 5 trường; thử tiêu đề rỗng, dài, mô tả nhiều dòng.
+[ ] Nhập <script>alert(1)</script> hoặc <img src=x onerror=alert(1)>:
+    chỉ hiển thị dạng chữ, không thực thi.
+[ ] Quá 5 nhãn, nhãn dài hơn 24 ký tự và ngày 30/02 phải bị chặn.
+[ ] Sửa mọi trường, kể cả đổi cột trong form, rồi refresh.
+[ ] Xóa một task; clear column có task bị filter ẩn: xác nhận nêu tổng số.
+[ ] Kéo thả vào cột rỗng, cột có task, trước thẻ đầu/cuối, cùng một cột.
+[ ] Kéo ra ngoài board rồi hủy: không mất dữ liệu/highlight.
+[ ] Kéo sang cột ở ngoài vùng nhìn: cuộn ngang hoặc dùng nút Chuyển.
+[ ] Sau kéo thả refresh: cột và thứ tự vẫn giữ nguyên.
+[ ] Search theo title và tag, có/không dấu, không có kết quả.
+[ ] Kết hợp search + high priority + today; xóa bộ lọc trở lại toàn bảng.
+[ ] Filter đang bật rồi kéo thả task: chỉ đúng ID bị di chuyển; task ẩn vẫn còn.
+[ ] Lọc today/overdue/7 ngày/không hạn, cột hoàn thành không quá hạn.
+[ ] Xuất JSON -> thay đổi bảng -> nhập lại -> dữ liệu/thứ tự được phục hồi.
+[ ] Nhập JSON lỗi, sai version, ID trùng, file >5 MB: từ chối, giữ bảng cũ.
+[ ] Sửa JSON chính thành lỗi, refresh -> phục hồi từ bản backup gần nhất.
+[ ] Làm hỏng cả hai bản -> cảnh báo + bảng rỗng; tải được raw lỗi.
+[ ] Xóa storage trong tab khác -> cảnh báo, không ghi đè từ tab cũ.
+[ ] Chặn/hết quota localStorage -> báo chưa lưu; xuất JSON được.
+[ ] Mở 2 tab, sửa tab thứ nhất -> tab thứ hai cảnh báo và chặn commit.
+[ ] Chỉ dùng Tab/Shift+Tab/Enter/Escape để tạo/sửa/chuyển/xóa task.
+[ ] Modal giữ focus bên trong khi mở và trả focus hợp lý khi đóng.
+[ ] Dùng nút Lên/Xuống ở đầu/cuối cột và kiểm tra focus sau thao tác.
+[ ] Màn hình 390px/768px/1440px: trang không tràn ngang, board tự cuộn.
+[ ] Chạy bằng HTTP từ Live Server; không có lỗi đỏ trong Console.

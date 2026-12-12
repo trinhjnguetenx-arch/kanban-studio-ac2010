@@ -1,0 +1,72 @@
+KANBAN STUDIO — BÀI TẬP LỚN AC2010
+HTML + CSS + JavaScript thuần; không React/Vue, không backend ứng dụng.
+
+1. CHẠY TRÊN MÁY HIỆN TẠI
+- Nhấp đúp CHAY-UNG-DUNG.cmd.
+- Giữ cửa sổ đó mở, vào Chrome tại http://127.0.0.1:5500.
+- Nếu báo cổng 5500 đã được dùng, thử mở địa chỉ trên; không chạy hai máy chủ cùng cổng.
+- Nhấn Ctrl+C ở cửa sổ máy chủ để dừng.
+
+2. CHẠY BẰNG VS CODE (KHUYÊN DÙNG KHI HỌC/SỬA CODE)
+- Mở VS Code, chọn File > Open Folder > chọn thư mục kanban-studio.
+- Máy hiện tại đã chuẩn bị extension Live Server.
+- Mở index.html, nhấn chuột phải trong trình soạn thảo > Open with Live Server.
+- Nếu máy khác chưa có extension: Extensions > tìm Live Server, tác giả Ritwick Dey > Install.
+- Không cần đăng nhập tài khoản để chạy bài.
+- Không mở trực tiếp index.html bằng file:// vì ES Modules cần HTTP.
+- Dùng cùng địa chỉ và cổng mỗi lần: localStorage tách riêng theo origin
+  (giao thức + tên máy + cổng). localhost và 127.0.0.1 cũng khác nhau.
+
+3. NẾU CÓ NODE.JS
+- Mở terminal trong thư mục dự án: npm start (hoặc node tools/serve.mjs).
+- Kiểm tra logic: npm test (hoặc node --test tests/core.test.js).
+- Không cần npm install: ứng dụng và công cụ phát triển không có dependency.
+- Máy chủ chỉ phục vụ file tĩnh trên 127.0.0.1, không có API hay cơ sở dữ liệu.
+
+4. CHỨC NĂNG
+- Không gian mặc định là nqt; bấm tên nqt ở góc trên phải hoặc mục Hồ sơ &
+  thành viên để đổi tên không gian, tên hiển thị, email và danh sách thành viên.
+- Nhóm tối đa 4 người gồm hồ sơ của bạn. Email không bắt buộc; thông tin này
+  chỉ dùng hiển thị và lưu cục bộ, không đăng nhập Google/GitHub hay gửi thư mời.
+- Hồ sơ lưu riêng với bảng công việc. Xuất JSON hiện chỉ sao lưu cột và task,
+  không bao gồm hồ sơ/email/thành viên.
+- Cột: thêm, đổi tên, đánh dấu cột hoàn thành, xóa có xác nhận.
+- Task: tạo/sửa bằng modal; tiêu đề, mô tả, ngày, ưu tiên, tối đa 5 nhãn.
+- Bấm tiêu đề task để xem chi tiết đầy đủ. Menu ⋯ ở góc thẻ chứa Sửa,
+  Chuyển, Lên/Xuống và Xóa. Tab/Enter/Escape cũng điều khiển được menu.
+- Sau khi xóa task, xóa cột hoặc xóa sạch cột: bấm Hoàn tác trong 10 giây.
+  Một thay đổi mới hoặc tải lại trang sẽ kết thúc khả năng hoàn tác này.
+- Danh sách task cuộn riêng trong từng cột; các tiêu đề cột luôn dễ thấy.
+- Nút Sao lưu JSON nằm ở đầu trang, ngoài menu công cụ dữ liệu.
+- Xóa một task hoặc xóa toàn bộ task của một cột có xác nhận số lượng.
+- Kéo thả giữa cột, vào cột rỗng; thả trước thẻ để đổi thứ tự.
+- Dùng Chuyển / Lên / Xuống trong menu ⋯ nếu không dùng kéo thả.
+- Tìm theo tiêu đề/nhãn (hỗ trợ bỏ dấu), debounce 180 ms.
+- Kết hợp tìm kiếm với mức ưu tiên và hạn hoàn thành.
+- Lọc 7 ngày tới gồm hôm nay và 6 ngày tiếp theo.
+- Quá hạn: ngày nhỏ hơn hôm nay, không thuộc cột hoàn thành.
+- Lưu localStorage sau mọi thay đổi; xử lý dữ liệu lỗi/bộ nhớ đầy.
+- Xuất/nhập bản sao JSON ở menu dấu ba chấm cạnh Thêm cột.
+- Bảng mẫu lần đầu dùng ngày tương đối theo ngày mở trang; không phải việc thật.
+
+5. GIỚI HẠN ĐÃ CHỌN
+- Tối đa 50 cột, 5.000 task, file nhập 5 MB, tiêu đề cột 40 ký tự,
+  tiêu đề task 120 ký tự, mô tả 4.000 ký tự, tối đa 5 nhãn mỗi nhãn 24 ký tự.
+- Dữ liệu chỉ nằm trong trình duyệt và máy hiện tại, không đồng bộ nhóm.
+- Dọn dữ liệu trình duyệt hoặc đổi origin có thể làm bảng trông như bị mất.
+  Hãy xuất JSON định kỳ. Bản last-good chỉ là snapshot mới nhất, không phải Undo.
+- Nếu tab khác đổi/xóa dữ liệu, tab hiện tại chặn sửa để tránh ghi đè.
+  Xuất JSON của bảng đang xem rồi tải lại; không tự ghép hai bản.
+- Native HTML Drag & Drop khác nhau theo thiết bị; có nút thay thế để dùng được
+  trên điện thoại/bàn phím. Chưa hỗ trợ đồng bộ thời gian thực hoặc nhiều board.
+
+6. ĐỌC CODE THEO THỨ TỰ
+index.html -> state.js -> render.js -> main.js -> storage.js -> filters.js -> dragdrop.js.
+Xem docs/KIEN-TRUC.txt và docs/CAU-HOI-BAO-VE.txt để học và tập vấn đáp.
+
+7. TRƯỚC KHI NỘP
+- Cập nhật tên/MSSV, lớp, giảng viên theo thông tin thật vào báo cáo trước khi nộp.
+- Bảng phân công và tỷ lệ đóng góp trong báo cáo là đề xuất; sửa theo việc thật.
+- Mỗi thành viên cần tự chạy, đọc code và giải thích được phần phụ trách.
+- Kiểm tra lại trên máy trình bày; xuất JSON trước khi thay bảng minh họa.
+- Nộp toàn bộ thư mục và báo cáo; không cần kèm VS Code hoặc Node.js.

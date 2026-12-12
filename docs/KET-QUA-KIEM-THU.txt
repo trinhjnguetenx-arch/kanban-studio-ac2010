@@ -1,0 +1,55 @@
+KẾT QUẢ KIỂM THỬ — KANBAN STUDIO 1.0
+Giao diện tập trung 1.2: kiểm thử Chrome đã xác nhận menu ⋯ không bị cột cắt;
+Enter mở/Escape đóng và trả focus; bấm tiêu đề mở chi tiết và sửa được.
+Hoàn tác xóa task/cột/clear column phục hồi đúng ID, thứ tự và dữ liệu sau reload;
+thay đổi tiếp theo hủy Undo để không ghi đè dữ liệu mới. Kiểm tra bố cục 390 px
+và vị trí menu trong màn hình đều qua. Các luồng CRUD/filter/drag-drop/storage
+và hồ sơ cũ đã được chạy lại thành công qua giao diện mới.
+Đã cập nhật giao diện nqt và hồ sơ/thành viên: tổng 15 test logic đều PASS.
+4 test mới kiểm tra mặc định nqt, chuẩn hóa tên/email, giới hạn/ID và HTML dạng chữ.
+Kiểm thử Chrome bổ sung: sửa hồ sơ/email + 3 thành viên rồi reload giữ nguyên;
+state công việc không đổi; Hủy không lưu draft; bỏ thành viên hoạt động;
+HTML trong tên không tạo phần tử; form hồ sơ ở 390 px không tràn và Escape đóng.
+Ngày kiểm tra: 10/12/2026. Môi trường: Windows, Node.js 24, Chrome headless.
+Đây là kết quả đã chạy thực tế; không phải cam kết chạy giống nhau trên mọi máy.
+
+A. 11 TEST LOGIC (node --test tests/core.test.js): PASS 11/11
+1. Schema bảng mẫu, ID duy nhất.
+2. CRUD cột, tên rỗng/trùng, cột hoàn thành.
+3. CRUD task, HTML giữ dạng văn bản, trim, nhãn không trùng.
+4. Validation task rỗng, nhãn dài, ngày sai, priority sai.
+5. Di chuyển vào cột rỗng, cùng cột, vị trí sai không làm mất task, reorder, clear.
+6. Tìm bỏ dấu, AND với priority/due date, biên 7 ngày, done không quá hạn.
+7. Lưu/load sau di chuyển, bảng rỗng không tự nạp lại mẫu.
+8. JSON lỗi phục hồi backup, giữ raw khi cả hai lỗi.
+9. Storage bị chặn/đầy trả cảnh báo, không crash.
+10. Chặn schema sai version, ID trùng.
+11. Ngày địa phương không lệch do UTC.
+
+B. KIỂM TRA TRÌNH DUYỆT CHÍNH: PASS
+- Khởi tạo 4 cột, 9 task, chụp giao diện desktop.
+- Tạo cột; chặn title toàn khoảng trắng; tạo/sửa task.
+- Chuỗi <img onerror> xuất hiện dạng chữ, không tạo img.
+- Refresh giữ task; search + priority + due date kết hợp.
+- Chuyển task bằng nút, xóa bộ lọc giữ toàn bộ task.
+- Native drag/drop sang cột rỗng và đổi thứ tự trong cột; refresh giữ vị trí.
+- Hủy/xác nhận xóa cột; xóa task; clear column rồi refresh.
+- Search không kết quả; modal focus đầu vào và Escape.
+- Viewport 390px không tràn ngang toàn trang, chụp mobile.
+- JSON chính hỏng phục hồi backup; cả hai hỏng giữ raw, bảng rỗng có cảnh báo.
+- Không có uncaught page errors trong lượt kiểm tra chính.
+
+C. KIỂM TRA TRÌNH DUYỆT BỔ SUNG: PASS
+- Xuất JSON: nội dung bằng state lưu.
+- Nhập JSON lỗi/ID trùng: từ chối, không thay bảng hiện tại.
+- Nhập JSON hợp lệ sau xác nhận: bảng thay đúng dữ liệu.
+- Chặn tên cột trùng sau chuẩn hóa bỏ dấu.
+- Kéo thả khi đang tìm kiếm: đúng ID đổi cột, tổng task ẩn/hiện không đổi.
+- Hai tab: sửa tab thứ nhất, tab thứ hai cảnh báo và không ghi đè.
+- localStorage getter bị chặn: vẫn tạo cột trong bộ nhớ và báo chưa lưu.
+
+D. PHẠM VI CHƯA XÁC NHẬN
+- Chưa thử thiết bị điện thoại vật lý, screen reader, Firefox hoặc Safari.
+- Chưa thử tải đến giới hạn 5.000 task hay fill quota thật của từng trình duyệt.
+- Kéo thả native có khác biệt theo thiết bị; dùng Chuyển/Lên/Xuống khi cần.
+- Nhóm cần chạy lại checklist trên máy dùng để bảo vệ.

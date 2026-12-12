@@ -1,6 +1,6 @@
 KANBAN STUDIO — ĐƯỜNG LINK CHIA SẺ
 
-https://nqt-kanban-studio.peakedfoam2.chatgpt.site
+https://nqt-kanban-studio.peakedfoam2.site
 
 Đã xuất bản ở chế độ công khai: ai có link đều có thể truy cập.
 Không cần bật máy chủ localhost trên máy của bạn để dùng link này.

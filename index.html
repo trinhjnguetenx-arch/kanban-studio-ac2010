@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
+  <meta name="theme-color" content="#202324">
   <meta name="description" content="Kanban Studio — quản lý công việc bằng HTML, CSS và JavaScript thuần.">
   <title>nqt — Kanban Studio</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -24,7 +24,6 @@
     <main id="main-content">
       <section class="board-heading" aria-labelledby="page-title">
         <div class="hero-copy">
-
           <h1 id="page-title">Bảng công việc</h1>
           <p id="date-caption" class="eyebrow"></p>
         </div>
@@ -34,7 +33,18 @@
           <button class="button primary" data-action="new-task" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg> Thêm việc</button>
         </div>
       </section>
-      <section class="overview" aria-label="Tổng quan">
+      <div id="storage-warning" class="warning" role="alert" hidden><span id="storage-warning-text"></span><button type="button" class="button small" data-action="export-raw" id="export-raw" hidden>Tải bản dữ liệu gốc</button></div>
+      <section class="board-panel" aria-label="Quản lý công việc">
+        <div class="toolbar"><div class="views" role="group" aria-label="Chế độ xem">
+          <button type="button" data-view="kanban" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#board"/></svg>Kanban</button>
+          <button type="button" data-view="agenda" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar"/></svg>Theo hạn</button>
+        </div><div class="filter-controls"><label><span class="sr-only">Lọc mức ưu tiên</span><select id="priority-filter"><option value="all">Ưu tiên</option><option value="high">Ưu tiên cao</option><option value="medium">Ưu tiên vừa</option><option value="low">Ưu tiên thấp</option></select></label><label><span class="sr-only">Lọc hạn hoàn thành</span><select id="due-filter"><option value="all">Thời hạn</option><option value="overdue">Đã quá hạn</option><option value="open-today">Hôm nay · chưa xong</option><option value="today">Hôm nay · tất cả</option><option value="done">Đã hoàn thành</option><option value="week">7 ngày tới</option><option value="none">Chưa có hạn</option></select></label><button class="button ghost small" type="button" data-action="clear-filters" id="clear-filters" hidden>Xóa bộ lọc</button><span class="toolbar-divider"></span><button class="button secondary" type="button" data-action="new-column">＋ Thêm cột</button><details class="board-tools"><summary class="icon-button" aria-label="Công cụ dữ liệu" title="Công cụ dữ liệu">⋯</summary><div class="tools-menu"><button type="button" data-action="export">Xuất bản sao JSON</button><button type="button" data-action="import">Nhập bản sao JSON</button><button type="button" data-action="sample">Nạp bảng minh họa</button></div></details></div></div>
+        <p id="filter-summary" class="sr-only" role="status"></p>
+        <div id="board" class="board" tabindex="-1" aria-label="Bảng Kanban"></div>
+        <div class="board-footer"><span id="save-status" class="save-status" role="status">Đang tải dữ liệu…</span><span id="column-summary"></span></div>
+      </section>
+      <footer class="page-footer"><span>KANBAN STUDIO <span class="footer-version">/ KHÔNG GIAN CỦA <span data-workspace-name>nqt</span></span></span><span>Hôm nay tốt hơn một chút.</span></footer>
+          <section class="overview" aria-label="Tổng quan">
         <button class="metric-card" data-quick="total" type="button" aria-pressed="false">
           <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#board"/></svg></span>
           <span class="metric-label">Tất cả</span><strong id="total-count">0</strong>
@@ -53,17 +63,6 @@
         </button>
         <div class="metric-card progress-metric"><div><div class="progress-label"><span class="metric-label">Tiến độ</span><strong id="progress-text">0%</strong></div><progress id="progress" max="100" value="0" aria-label="Tỷ lệ công việc trong cột hoàn thành"></progress></div></div>
       </section>
-      <div id="storage-warning" class="warning" role="alert" hidden><span id="storage-warning-text"></span><button type="button" class="button small" data-action="export-raw" id="export-raw" hidden>Tải bản dữ liệu gốc</button></div>
-      <section class="board-panel" aria-label="Quản lý công việc">
-        <div class="toolbar"><div class="views" role="group" aria-label="Chế độ xem">
-          <button type="button" data-view="kanban" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#board"/></svg>Kanban</button>
-          <button type="button" data-view="agenda" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar"/></svg>Theo hạn</button>
-        </div><div class="filter-controls"><label><span class="sr-only">Lọc mức ưu tiên</span><select id="priority-filter"><option value="all">Ưu tiên</option><option value="high">Ưu tiên cao</option><option value="medium">Ưu tiên vừa</option><option value="low">Ưu tiên thấp</option></select></label><label><span class="sr-only">Lọc hạn hoàn thành</span><select id="due-filter"><option value="all">Thời hạn</option><option value="overdue">Đã quá hạn</option><option value="open-today">Hôm nay · chưa xong</option><option value="today">Hôm nay · tất cả</option><option value="done">Đã hoàn thành</option><option value="week">7 ngày tới</option><option value="none">Chưa có hạn</option></select></label><button class="button ghost small" type="button" data-action="clear-filters" id="clear-filters" hidden>Xóa bộ lọc</button><span class="toolbar-divider"></span><button class="button secondary" type="button" data-action="new-column">＋ Thêm cột</button><details class="board-tools"><summary class="icon-button" aria-label="Công cụ dữ liệu" title="Công cụ dữ liệu">⋯</summary><div class="tools-menu"><button type="button" data-action="export">Xuất bản sao JSON</button><button type="button" data-action="import">Nhập bản sao JSON</button><button type="button" data-action="sample">Nạp bảng minh họa</button></div></details></div></div>
-        <p id="filter-summary" class="sr-only" role="status"></p>
-        <div id="board" class="board" tabindex="-1" aria-label="Bảng Kanban"></div>
-        <div class="board-footer"><span id="save-status" class="save-status" role="status">Đang tải dữ liệu…</span><span id="column-summary"></span></div>
-      </section>
-      <footer class="page-footer"><span>KANBAN STUDIO <span class="footer-version">/ KHÔNG GIAN CỦA <span data-workspace-name>nqt</span></span></span><span>Hôm nay tốt hơn một chút.</span></footer>
     </main>
   </div>
   <dialog id="task-dialog" aria-labelledby="task-dialog-title"><form id="task-form"><header class="dialog-header"><div><p class="eyebrow">MỖI VIỆC LÀ MỘT BƯỚC TIẾN</p><h2 id="task-dialog-title">Tạo công việc</h2></div><button class="icon-button" type="button" data-action="close-dialog" aria-label="Đóng biểu mẫu">×</button></header><div class="dialog-body"><label for="task-title">Tiêu đề <span class="required">*</span></label><input id="task-title" name="title" required maxlength="120" placeholder="Bạn muốn hoàn thành điều gì?" autocomplete="off"><label for="task-description">Mô tả</label><textarea id="task-description" name="description" rows="4" maxlength="4000" placeholder="Thêm thông tin để mọi người dễ bắt tay vào làm…"></textarea><div class="form-grid"><div><label for="task-column">Cột công việc</label><select id="task-column" name="columnId" required></select></div><div><label for="task-priority">Mức ưu tiên</label><select id="task-priority" name="priority"><option value="low">Thấp</option><option value="medium" selected>Vừa</option><option value="high">Cao</option></select></div><div><label for="task-date">Hạn hoàn thành</label><input id="task-date" name="dueDate" type="date" min="1900-01-01" max="9999-12-31"></div><div><label for="task-tags">Nhãn</label><input id="task-tags" name="tags" maxlength="200" placeholder="UI, JavaScript, báo cáo"></div></div><p class="field-hint">Tối đa 5 nhãn, mỗi nhãn 24 ký tự; phân cách bằng dấu phẩy.</p><p id="task-error" class="form-error" role="alert"></p></div><footer class="dialog-footer"><button class="button secondary" type="button" data-action="close-dialog">Hủy</button><button class="button primary" type="submit">Lưu công việc</button></footer></form></dialog>

@@ -295,3 +295,18 @@ else {
   $('#save-status').textContent = saved ? '✓ Đã lưu trên máy' : '⚠ Chưa lưu được';
   if (!saved) warning('Trình duyệt không cho lưu dữ liệu. Hãy xuất JSON trước khi đóng trang.');
 }
+
+// Đóng menu cột và công cụ khi chuyển sang thao tác khác.
+document.addEventListener('click', event => {
+  document.querySelectorAll('.board-tools[open]').forEach(menu => {
+    if (!menu.contains(event.target)) menu.open = false;
+  });
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const menu = document.querySelector('.board-tools[open]');
+  if (menu) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+});

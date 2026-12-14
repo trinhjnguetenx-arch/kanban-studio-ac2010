@@ -128,9 +128,16 @@ export function renderBoard(state, filters, view) {
     const title = element('h2', '', column.title); title.id = headingId;
     const count = element('span', 'column-count', String(visibleTasks.length));
     count.setAttribute('aria-label', `${visibleTasks.length} công việc hiển thị trên ${column.tasks.length}`);
-    const actions = element('div', 'column-actions');
-    actions.append(actionButton('edit-column', '✎', 'icon-button', `Đổi tên và thiết lập cột ${column.title}`), actionButton('delete-column', '×', 'icon-button delete-column', `Xóa cột ${column.title}`));
-    header.append(dot, title, count, actions);
+    const actions = element('details', 'board-tools');
+    const toggle = element('summary', 'icon-button', '⋯');
+    toggle.setAttribute('aria-label', `Tùy chọn cột ${column.title}`);
+    const options = element('div', 'tools-menu');
+    options.append(actionButton('edit-column', 'Thiết lập cột', ''),
+      actionButton('delete-column', 'Xóa cột', ''));
+    if (column.tasks.length) options.append(actionButton('clear-column', 'Xóa tất cả việc trong cột', ''));
+    actions.append(toggle, options);
+    const add = actionButton('new-task', '+', 'icon-button add-here', `Thêm công việc vào ${column.title}`);
+    header.append(dot, title, count, add, actions);
     const list = element('div', 'task-list');
     list.tabIndex = 0;
     list.setAttribute('role', 'region');
@@ -143,8 +150,7 @@ export function renderBoard(state, filters, view) {
       empty.append(art, element('p', '', column.tasks.length ? 'Không có việc khớp bộ lọc' : 'Chỗ cho ý tưởng tiếp theo'), element('small', '', column.tasks.length ? 'Thử đổi từ khóa hoặc bộ lọc.' : 'Thêm công việc hoặc thả thẻ vào đây.'));
       list.appendChild(empty);
     }
-    section.append(header, list, actionButton('new-task', '＋ Thêm công việc', 'column-add', `Thêm công việc vào ${column.title}`));
-    if (column.tasks.length) section.appendChild(actionButton('clear-column', 'Xóa sạch cột', 'clear-column', `Xóa toàn bộ ${column.tasks.length} công việc trong ${column.title}`));
+    section.append(header, list);
     fragment.appendChild(section);
   });
   if (!state.columns.length) {

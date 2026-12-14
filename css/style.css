@@ -562,7 +562,7 @@ h1 [data-workspace-name] { overflow-wrap: anywhere; }
 .board.agenda { display:block; overflow:auto; container-type:inline-size; }
 .deadline-group { margin-bottom:16px; }
 .deadline-group h2 { display:flex; align-items:center; gap:10px; margin:0; padding:9px 14px; border-radius:9px; background:#f5f3fb; color:#564676; font-size:15px; }
-.deadline-row { display:grid; align-items:center; gap:14px; grid-template-columns:100px minmax(0,1fr) 20% 120px 36px; padding:9px 12px; border-bottom:1px solid #efedf5; font-size:14px; }
+.deadline-row { display:grid; align-items:center; gap:14px; grid-template-columns:100px minmax(0,1fr) 20% 110px auto 36px; padding:9px 12px; border-bottom:1px solid #efedf5; font-size:14px; }
 .deadline-row:hover { background:#faf9ff; }
 .deadline-row .priority { justify-self:start; }
 .deadline-column,.deadline-date { color:#645e76; overflow-wrap:anywhere; }
@@ -574,7 +574,8 @@ h1 [data-workspace-name] { overflow-wrap: anywhere; }
   .deadline-row .task-title-button { grid-area:1/1/2/3; font-size:15px; }
   .deadline-row .card-menu-button { grid-area:1/3/2/4; }
   .deadline-column { grid-column:2/4; text-align:right; }
-  .deadline-row .priority { grid-column:1/4; font-size:12px; }
+  .deadline-row .quick-edit { grid-area:3/2/4/4; justify-self:end; }
+  .deadline-row .priority { grid-area:3/1/4/2; font-size:12px; }
 }
 
 /* Bảng điều khiển và thao tác nhanh */
@@ -763,36 +764,14 @@ progress::-moz-progress-bar { background: var(--ink); }
 @media (min-width: 701px) { .members-shortcut { display: none; } }
 
 /* Bảng ghim */
-.app-shell {
-  background: #202324 radial-gradient(#393c3c 0.8px, transparent 1px) 0 0 / 19px 19px;
-  min-height: 100dvh;
-}
-.mast { background: #151718; border-color: #383b3b; color: #fafafa; }
-.mast .space-name { border-color: #555; }
-.mast .icon-button, .column-header .icon-button, .filter-controls > .board-tools > summary,
-.filter-controls .ghost { color: #e4e6e6; }
-.mast .icon-button:hover, .column-header .icon-button:hover, .filter-controls > .board-tools > summary:hover,
-.filter-controls .ghost:hover { background: #414545; }
-.mast .search-field { background: #2b2e2f; border: 1px solid #444848; color: white; }
-.mast .search-field input { color: white; background: transparent; }
-.mast .search-field input::placeholder, .mast .search-field .icon { color: #c6caca; }
-.avatar, .team-avatars .avatar { background: #d9cdff; color: #302748; }
-#page-title { font: 780 clamp(26px,2.5vw,38px)/1.15 system-ui,sans-serif; letter-spacing: -.045em; color: #fff; }
-.board-heading .eyebrow, .board-footer, .save-status:not(.failed) { color: #c4c8c8; }
-.hero-actions .primary { background: #dcff62; color: #181b13; border: none; }
-.hero-actions .primary:hover { background: #ebffa5; }
-.hero-actions .secondary, .filter-controls .secondary, .filter-controls select, .team-add {
-  background-color: #292c2d; border-color: #505454; color: #f4f4f4;
-}
-.filter-controls select { color-scheme: dark; }
-.toolbar-divider { background: #505454; }
-.views { background: #141617; }
-.views button { color: #ccc; }
-.views [aria-pressed=true], .views button:hover { background: #45494a; color: white; box-shadow: none; }
+:root, .app-shell { background: white; }
+#page-title { font: 780 clamp(26px,2.5vw,38px)/1.15 system-ui,sans-serif; letter-spacing: -.045em; }
+.hero-actions .primary { background: #dcff62; color: #181b13; border: 1px solid #b2cd55; }
+.hero-actions .primary:hover { background: #cbed53; }
 .toolbar { padding-bottom: 8px; }
 .board .column-header { border: 0; margin-bottom: 4px; }
-.column-header h2 { color: white; }
-.column-header .column-count { color: #c4c8ca; font: 13px monospace; }
+
+.column-header .column-count { color: #555; font: 13px monospace; }
 .column-header .column-dot { display: block; margin-right: 6px; background: transparent; border: 2px solid #aaa; width: 13px; height: 13px; box-shadow: none; }
 .column:nth-child(2) .column-dot { border-color: #ffe27b; background: linear-gradient(90deg,#ffe27b 50%,transparent 50%); }
 .column:nth-child(3) .column-dot { border-color: #bcabfc; background: #bcabfc; }
@@ -813,13 +792,13 @@ progress::-moz-progress-bar { background: var(--ink); }
 .task-card { position: relative; }
 .task-card:hover { box-shadow: inset 0 0 0 2px #fff9; }
 .task-card .task-title-button { font-size: 18px; font-weight: 730; line-height: 1.3; letter-spacing: -.45px; }
-.task-card .task-description, .task-card .tag, .task-card .task-date, .task-card .priority,
+.task-card .task-description, .task-card .tag, .task-card .task-date,
 .task-card .card-menu-button, .task-card .task-type { color: #37332d; }
 .task-card .task-date.overdue { color: #812109; font-weight: 700; }
 .task-card .complete-task:not(:hover,:focus-visible) { background: transparent; border: 1.5px solid #514f46; border-radius: 4px; }
 .task-card .card-meta { border-top: 1px solid #14141133; padding-top: 9px; margin-top: 14px; }
 .task-card .priority::before { display: none; }
-.board .empty-column, .board .empty-column p, .board .empty-column small { color: #ddd; }
+.board .empty-column, .board .empty-column p, .board .empty-column small { color: #555; }
 .board.agenda, .empty-board { background: #fafafa; border-radius: 10px; padding: 14px; }
 .board-footer { border: none; background: transparent; }
 .board .column.is-drop-target { background: #dcff6214; border: 1px dashed #dcff62; }
@@ -827,21 +806,21 @@ progress::-moz-progress-bar { background: var(--ink); }
 /* Thanh lọc dưới bảng */
 main { padding-bottom: 16px; gap: 10px; }
 main .overview {
-  align-self: center; margin: 0 auto; border: 1px solid #444949;
-  background: #131516; border-radius: 14px; padding: 6px; gap: 4px;
-  width: fit-content; max-width: 100%; box-shadow: 0 6px 18px #0002;
+  align-self: center; margin: 0 auto; border: 1px solid var(--line);
+  background: white; border-radius: 14px; padding: 6px; gap: 4px;
+  width: fit-content; max-width: 100%; box-shadow: 0 3px 12px #0001;
 }
 .overview button.metric-card { padding: 8px 14px; border: none; border-radius: 9px; }
-.overview .metric-label { color: #e2e5e4; }
-.overview .metric-card strong { background: #ffffff20; color: white; }
-.overview button:hover { background: #383c3c; }
+.overview button:hover { background: #eee; }
 .overview button[aria-pressed=true] { background: #dcff62; }
-.overview [aria-pressed=true] strong { background: #0001; color: #111; }
 .overview .progress-metric { margin: 0 12px; }
 .progress-metric progress { width: 70px; }
-progress::-webkit-progress-value { background: #dcff62; }
-progress::-webkit-progress-bar { background: #464949; }
-progress::-moz-progress-bar { background: #dcff62; }
+.board .priority { color: #a50813; font-weight: 750; background: none; }
+.quick-edit {
+  flex: none; padding: 5px 10px; min-height: 32px; background: #ffffff85;
+  border: 1px solid #0003; border-radius: 6px; font-size: 13px; font-weight: 650; color: #292823;
+}
+.quick-edit:hover { background: white; border-color: #555; }
 @media (max-width: 950px) {
   .overview .progress-metric { display: none; }
 }

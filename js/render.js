@@ -22,6 +22,9 @@ function icon(name) {
   svg.appendChild(use);
   return svg;
 }
+function editButton(task) {
+  return actionButton('edit-task', 'Sửa', 'quick-edit', `Sửa ${task.title}`);
+}
 function taskCard(task, column, canComplete) {
   const card = element('article', 'task-card');
   card.dataset.priority = task.priority;
@@ -38,7 +41,7 @@ function taskCard(task, column, canComplete) {
     complete.append(icon('check'));
     tags.append(complete);
   }
-  tags.append(labels, menu); card.appendChild(tags);
+  tags.append(labels, editButton(task), menu); card.appendChild(tags);
   const heading = element('h3');
   const titleButton = actionButton('task-detail', task.title, 'task-title-button', `Xem chi tiết ${task.title}`);
   titleButton.draggable = false; heading.appendChild(titleButton); card.appendChild(heading);
@@ -84,7 +87,7 @@ function renderAgenda(fragment, entries, hasTasks) {
       menu.setAttribute('aria-haspopup', 'dialog');
       row.append(date, actionButton('task-detail', task.title, 'task-title-button'),
         element('span', 'deadline-column', column.title),
-        element('span', `priority priority-${task.priority}`, priorityNames[task.priority]), menu);
+        element('span', `priority priority-${task.priority}`, priorityNames[task.priority]), editButton(task), menu);
       group.append(row);
     }
     fragment.append(group);

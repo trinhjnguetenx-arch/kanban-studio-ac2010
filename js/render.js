@@ -22,7 +22,7 @@ function icon(name) {
   svg.appendChild(use);
   return svg;
 }
-function taskCard(task, column) {
+function taskCard(task, column, canComplete) {
   const card = element('article', 'task-card');
   card.dataset.priority = task.priority;
   card.dataset.taskId = task.id; card.draggable = true;
@@ -33,6 +33,11 @@ function taskCard(task, column) {
   if (!task.tags.length) labels.appendChild(element('span', 'task-type', 'CÔNG VIỆC'));
   const menu = actionButton('task-actions', '⋯', 'card-menu-button', `Thao tác: ${task.title}`);
   menu.setAttribute('aria-haspopup', 'dialog'); menu.draggable = false;
+  if (canComplete && !column.isDone) {
+    const complete = actionButton('complete', '', 'complete-task', `Hoàn thành: ${task.title}`);
+    complete.append(icon('check'));
+    tags.append(complete);
+  }
   tags.append(labels, menu); card.appendChild(tags);
   const heading = element('h3');
   const titleButton = actionButton('task-detail', task.title, 'task-title-button', `Xem chi tiết ${task.title}`);
@@ -104,6 +109,7 @@ export function renderBoard(state, filters, view) {
   document.querySelector('.board-footer span').textContent = agenda
     ? 'Bấm tên công việc để xem chi tiết · Dùng menu ⋯ để chuyển cột.'
     : 'Kéo thả để sắp xếp · Bấm tiêu đề để xem chi tiết · Menu ⋯ có các thao tác bằng bàn phím.';
+  const canComplete = state.columns.filter(c => c.isDone).length === 1;
   const entries = [];
   let visibleCount = 0;
   state.columns.forEach(column => {
@@ -129,7 +135,7 @@ export function renderBoard(state, filters, view) {
     list.tabIndex = 0;
     list.setAttribute('role', 'region');
     list.setAttribute('aria-label', `Danh sách công việc trong cột ${column.title}`);
-    visibleTasks.forEach(task => list.appendChild(taskCard(task, column)));
+    visibleTasks.forEach(task => list.appendChild(taskCard(task, column, canComplete)));
     if (!visibleTasks.length) {
       const empty = element('div', 'empty-column');
       const art = element('span', 'empty-art'); art.setAttribute('aria-hidden', 'true');
@@ -152,6 +158,16 @@ export function renderBoard(state, filters, view) {
   const doneCount = state.columns.filter(column => column.isDone).reduce((sum, c) => sum + c.tasks.length, 0);
   const overdueCount = state.columns.filter(column => !column.isDone).flatMap(column => column.tasks).filter(task => task.dueDate && task.dueDate < todayString()).length;
   const percent = allTasks.length ? Math.round(doneCount / allTasks.length * 100) : 0;
+  const today = todayString();
+  document.querySelector('#date-caption').textContent = new Date().toLocaleDateString('vi-VN',
+    { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.querySelector('#today-count').textContent = state.columns.filter(c => !c.isDone)
+    .flatMap(c => c.tasks).filter(task => task.dueDate === today).length;
+  const quick = { all: 'total', 'open-today': 'today', overdue: 'overdue', done: 'done' };
+  document.querySelectorAll('[data-quick]').forEach(button => {
+    const active = !filters.search && filters.priority === 'all' && quick[filters.due] === button.dataset.quick;
+    button.setAttribute('aria-pressed', String(active));
+  });
   document.querySelector('#total-count').textContent = allTasks.length;
   document.querySelector('#done-count').textContent = doneCount;
   document.querySelector('#overdue-count').textContent = overdueCount;

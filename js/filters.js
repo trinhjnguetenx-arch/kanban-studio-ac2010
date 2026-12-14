@@ -7,6 +7,8 @@ export function matchesFilters(task, column, filters, now = new Date()) {
   const end = new Date(now); end.setDate(end.getDate() + 6);
   switch (filters.due) {
     case 'overdue': return Boolean(task.dueDate && task.dueDate < today && !column.isDone);
+    case 'open-today': return !column.isDone && task.dueDate === today;
+    case 'done': return column.isDone;
     case 'today': return task.dueDate === today;
     case 'week': return Boolean(task.dueDate && task.dueDate >= today && task.dueDate <= todayString(end));
     case 'none': return task.dueDate === '';

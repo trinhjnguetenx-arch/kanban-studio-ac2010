@@ -18,3 +18,14 @@ test('Search Vietnamese descriptions together with priority', () => {
   assert.ok(matchesFilters(task, {}, filters));
   assert.ok(!matchesFilters(task, {}, { ...filters, priority: 'low' }));
 });
+
+test('Quick filters separate open tasks due today from completed tasks', () => {
+  const now = new Date(2026, 11, 14, 10);
+  const task = { dueDate: '2026-12-14' };
+  const matches = (isDone, due) => matchesFilters(task, { isDone }, { priority: 'all', due }, now);
+  assert.ok(matches(false, 'open-today'));
+  assert.ok(!matches(true, 'open-today'));
+  assert.ok(matches(true, 'done'));
+  assert.ok(!matches(false, 'done'));
+  assert.ok(matches(true, 'today'));
+});

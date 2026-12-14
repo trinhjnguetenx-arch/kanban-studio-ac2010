@@ -136,13 +136,20 @@ function download(content, name, type = 'application/json') {
 }
 function exportBoard() { download(JSON.stringify(state, null, 2), 'kanban-studio-backup.json'); notify('Đã xuất bản sao JSON.'); }
 const actions = {
+  complete: ({ taskId }) => {
+    const targets = state.columns.filter(c => c.isDone);
+    if (targets.length !== 1 || findTask(state, taskId)?.column.isDone) return;
+    if (commit(next => moveTask(next, taskId, targets[0].id), 'Đã hoàn thành công việc.', true)) {
+      $('#undo-button').focus({ preventScroll: true });
+    }
+  },
   'task-actions': ({ taskId, button }) => openTaskMenu(taskId, button),
   'task-detail': ({ taskId }) => openTaskDetail(taskId),
   'detail-edit': () => { $('#task-detail-dialog').close(); openTask('', taskDetailId); },
   undo: () => {
     if (!undoSnapshot) { notify('Thời gian hoàn tác đã hết.'); return; }
     const previous = undoSnapshot;
-    if (commit(next => { next.columns = previous.columns; next.version = previous.version; }, 'Đã khôi phục dữ liệu vừa xóa.')) $('#board').focus();
+    if (commit(next => { next.columns = previous.columns; next.version = previous.version; }, 'Đã hoàn tác thay đổi.')) $('#board').focus();
   },
   'new-task': ({ columnId }) => openTask(columnId),
   'edit-task': ({ taskId }) => openTask('', taskId),
@@ -168,8 +175,7 @@ const actions = {
   'task-down': ({ taskId }) => { commit(next => reorderTask(next, taskId, 1), 'Đã đưa công việc xuống.'); restoreCardFocus(taskId, 'task-down'); },
   'close-dialog': ({ button }) => closeDialog(button.closest('dialog')),
   'clear-filters': () => {
-    $('#search').value = ''; $('#priority-filter').value = 'all'; $('#due-filter').value = 'all';
-    Object.assign(filters, { search: '', priority: 'all', due: 'all' }); render(); $('#search').focus();
+    applyQuickFilter('total'); $('#search').focus();
   },
   help: () => openDialog('#help-dialog'),
   export: exportBoard,
@@ -226,6 +232,35 @@ document.querySelectorAll('[data-view]').forEach(button => {
     render();
     $('#board').scrollTo(0, 0);
   });
+});
+function applyQuickFilter(key) {
+  const due = key === 'total' ? 'all' : key === 'today' ? 'open-today' : key;
+  $('#search').value = '';
+  $('#priority-filter').value = 'all';
+  $('#due-filter').value = due;
+  Object.assign(filters, { search: '', priority: 'all', due });
+  if (view !== 'agenda' && key !== 'total') {
+    // Show all matches together, including those in off-screen columns.
+    $('[data-view="agenda"]').click();
+  } else render();
+  $('#board').scrollTo(0, 0);
+}
+document.querySelectorAll('[data-quick]').forEach(button => {
+  button.addEventListener('click', () => applyQuickFilter(button.dataset.quick));
+});
+document.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || event.isComposing ||
+      document.querySelector('dialog[open]') || event.target.isContentEditable ||
+      event.target.closest?.('input,textarea,select')) return;
+  if (event.key === '/') {
+    event.preventDefault();
+    $('#search').focus();
+    $('#search').select();
+  }
+  if (event.key.toLowerCase() === 'n') {
+    event.preventDefault();
+    $('.hero-actions [data-action="new-task"]').click();
+  }
 });
 const updateSearch = debounce(() => { filters.search = $('#search').value; render(); });
 $('#search').addEventListener('input', updateSearch);

@@ -11,6 +11,10 @@ try { storage = window.localStorage; } catch { storage = { getItem() { throw new
 const loaded = loadBoard(storage);
 let state = loaded.state;
 let rawRecoveryData = loaded.raw;
+let view = 'kanban';
+try {
+  if (localStorage.getItem('kanban.view') === 'agenda') view = 'agenda';
+} catch { /* Storage is optional. */ }
 const filters = { search: '', priority: 'all', due: 'all' };
 let editingTaskId = '';
 let editingColumnId = '';
@@ -34,7 +38,7 @@ function render() {
   const board = $('#board');
   const horizontalScroll = board.scrollLeft;
   const columnScroll = new Map([...board.querySelectorAll('.column')].map(column => [column.dataset.columnId, column.querySelector('.task-list').scrollTop]));
-  renderBoard(state, filters);
+  renderBoard(state, filters, view);
   board.scrollLeft = horizontalScroll;
   board.querySelectorAll('.column').forEach(column => { column.querySelector('.task-list').scrollTop = columnScroll.get(column.dataset.columnId) || 0; });
 }
@@ -213,6 +217,15 @@ $('#move-form').addEventListener('submit', event => {
   event.preventDefault();
   try { if (commit(next => moveTask(next, movingTaskId, $('#move-column').value), 'Đã chuyển công việc.')) { $('#move-dialog').close(); restoreCardFocus(movingTaskId, 'move-task'); } }
   catch (error) { notify(error.message); }
+});
+document.querySelectorAll('[data-view]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (view === button.dataset.view) return;
+    view = button.dataset.view;
+    try { localStorage.setItem('kanban.view', view); } catch { /* Session only. */ }
+    render();
+    $('#board').scrollTo(0, 0);
+  });
 });
 const updateSearch = debounce(() => { filters.search = $('#search').value; render(); });
 $('#search').addEventListener('input', updateSearch);

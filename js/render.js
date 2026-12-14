@@ -1,5 +1,5 @@
 import { todayString } from './state.js';
-import { matchesFilters } from './filters.js';
+import { matchesFilters, groupByDeadline } from './filters.js';
 const priorityNames = { low: 'Ưu tiên thấp', medium: 'Ưu tiên vừa', high: 'Ưu tiên cao' };
 function element(tag, className = '', text = '') {
   const node = document.createElement(tag);
@@ -61,11 +61,58 @@ export function fillTaskMenu(found) {
   const down = actionButton('task-down', 'Đưa xuống một vị trí', '', `Đưa ${task.title} xuống một vị trí`); down.disabled = index === column.tasks.length - 1;
   list.append(up, down, actionButton('delete-task', 'Xóa công việc', 'delete-task', `Xóa ${task.title}`));
 }
-export function renderBoard(state, filters) {
+function renderAgenda(fragment, entries, hasTasks) {
+  for (const { title, items } of groupByDeadline(entries)) {
+    const group = element('section', 'deadline-group');
+    const heading = element('h2', '', title);
+    heading.append(element('span', 'column-count', String(items.length)));
+    group.append(heading);
+    for (const { task, column } of items) {
+      const row = element('article', 'deadline-row');
+      row.dataset.taskId = task.id;
+      row.dataset.columnId = column.id;
+      const date = element(task.dueDate ? 'time' : 'span', 'deadline-date',
+        task.dueDate ? task.dueDate.split('-').reverse().join('/') : '—');
+      if (task.dueDate) date.dateTime = task.dueDate;
+      if (!column.isDone && task.dueDate && task.dueDate < todayString()) date.classList.add('late');
+      const menu = actionButton('task-actions', '⋯', 'card-menu-button', `Thao tác: ${task.title}`);
+      menu.setAttribute('aria-haspopup', 'dialog');
+      row.append(date, actionButton('task-detail', task.title, 'task-title-button'),
+        element('span', 'deadline-column', column.title),
+        element('span', `priority priority-${task.priority}`, priorityNames[task.priority]), menu);
+      group.append(row);
+    }
+    fragment.append(group);
+  }
+  if (!entries.length) {
+    const empty = element('div', 'empty-board');
+    empty.append(element('h2', '', hasTasks ? 'Không có việc khớp bộ lọc' : 'Chưa có công việc'),
+      hasTasks ? actionButton('clear-filters', 'Xóa bộ lọc', 'button secondary')
+        : actionButton('new-task', 'Tạo công việc', 'button primary'));
+    fragment.append(empty);
+  }
+}
+
+export function renderBoard(state, filters, view) {
   const board = document.querySelector('#board');
   const fragment = document.createDocumentFragment();
+  const agenda = view === 'agenda';
+  board.classList.toggle('agenda', agenda);
+  board.setAttribute('aria-label', agenda ? 'Công việc theo hạn' : 'Bảng Kanban');
+  document.querySelectorAll('[data-view]').forEach(button =>
+    button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+  document.querySelector('.board-footer span').textContent = agenda
+    ? 'Bấm tên công việc để xem chi tiết · Dùng menu ⋯ để chuyển cột.'
+    : 'Kéo thả để sắp xếp · Bấm tiêu đề để xem chi tiết · Menu ⋯ có các thao tác bằng bàn phím.';
+  const entries = [];
   let visibleCount = 0;
   state.columns.forEach(column => {
+    const visibleTasks = column.tasks.filter(task => matchesFilters(task, column, filters));
+    visibleCount += visibleTasks.length;
+    if (agenda) {
+      visibleTasks.forEach(task => entries.push({ task, column }));
+      return;
+    }
     const section = element('section', `column${column.isDone ? ' is-done' : ''}`);
     section.dataset.columnId = column.id;
     const headingId = `heading-${column.id}`;
@@ -73,8 +120,6 @@ export function renderBoard(state, filters) {
     const header = element('header', 'column-header');
     const dot = element('span', 'column-dot'); dot.setAttribute('aria-hidden', 'true');
     const title = element('h2', '', column.title); title.id = headingId;
-    const visibleTasks = column.tasks.filter(task => matchesFilters(task, column, filters));
-    visibleCount += visibleTasks.length;
     const count = element('span', 'column-count', String(visibleTasks.length));
     count.setAttribute('aria-label', `${visibleTasks.length} công việc hiển thị trên ${column.tasks.length}`);
     const actions = element('div', 'column-actions');
@@ -101,8 +146,9 @@ export function renderBoard(state, filters) {
     empty.append(element('h2', '', 'Bắt đầu với một cột mới'), element('p', '', 'Tạo cột đầu tiên để sắp xếp ý tưởng và công việc của bạn.'), actionButton('new-column', '＋ Tạo cột đầu tiên', 'button primary'));
     fragment.appendChild(empty);
   }
-  board.replaceChildren(fragment);
   const allTasks = state.columns.flatMap(column => column.tasks);
+  if (agenda && state.columns.length) renderAgenda(fragment, entries, allTasks.length > 0);
+  board.replaceChildren(fragment);
   const doneCount = state.columns.filter(column => column.isDone).reduce((sum, c) => sum + c.tasks.length, 0);
   const overdueCount = state.columns.filter(column => !column.isDone).flatMap(column => column.tasks).filter(task => task.dueDate && task.dueDate < todayString()).length;
   const percent = allTasks.length ? Math.round(doneCount / allTasks.length * 100) : 0;

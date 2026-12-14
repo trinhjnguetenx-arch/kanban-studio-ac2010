@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#6550df">
+  <meta name="theme-color" content="#173d35">
   <meta name="description" content="Kanban Studio — quản lý công việc bằng HTML, CSS và JavaScript thuần.">
   <title>nqt — Kanban Studio</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -30,7 +30,8 @@
           <h1 id="page-title">Bảng công việc</h1>
         </div>
         <div class="hero-actions">
-          <button class="button secondary backup-button" type="button" data-action="export" aria-label="Sao lưu bảng thành JSON"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg> Sao lưu JSON</button>
+          <div class="panel-team"><div id="team-avatars" class="team-avatars" aria-label="Thành viên"></div><button class="icon-button team-add" type="button" data-profile-action="members" aria-label="Thêm hoặc chỉnh sửa thành viên">＋</button><span id="save-status" class="save-status" role="status">Đang tải dữ liệu…</span></div>
+          <button class="button secondary backup-button" type="button" data-action="export" aria-label="Sao lưu bảng thành JSON"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg> Sao lưu</button>
           <button class="button primary" data-action="new-task" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg> Thêm việc</button>
         </div>
       </section>
@@ -45,7 +46,7 @@
         </button>
         <button class="metric-card" data-quick="today" type="button" aria-pressed="false">
           <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar"/></svg></span>
-          <span class="metric-label">Đến hạn hôm nay</span><strong id="today-count">0</strong>
+          <span class="metric-label">Hôm nay</span><strong id="today-count">0</strong>
         </button>
         <button class="metric-card" data-quick="done" type="button" aria-pressed="false">
           <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#check"/></svg></span>
@@ -54,11 +55,11 @@
         <div class="metric-card progress-metric"><div><div class="progress-label"><span class="metric-label">Tiến độ</span><strong id="progress-text">0%</strong></div><progress id="progress" max="100" value="0" aria-label="Tỷ lệ công việc trong cột hoàn thành"></progress></div></div>
       </section>
       <div id="storage-warning" class="warning" role="alert" hidden><span id="storage-warning-text"></span><button type="button" class="button small" data-action="export-raw" id="export-raw" hidden>Tải bản dữ liệu gốc</button></div>
-      <section class="board-panel" aria-label="Quản lý công việc"><div class="panel-heading"><div class="views" role="group" aria-label="Chế độ xem">
+      <section class="board-panel" aria-label="Quản lý công việc">
+        <div class="toolbar"><div class="views" role="group" aria-label="Chế độ xem">
           <button type="button" data-view="kanban" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#board"/></svg>Kanban</button>
           <button type="button" data-view="agenda" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar"/></svg>Theo hạn</button>
-        </div><div class="panel-team"><div id="team-avatars" class="team-avatars" aria-label="Thành viên"></div><button class="icon-button team-add" type="button" data-profile-action="members" aria-label="Thêm hoặc chỉnh sửa thành viên">＋</button><span id="save-status" class="save-status" role="status">Đang tải dữ liệu…</span></div></div>
-        <div class="toolbar"><label class="search-field"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg><span class="sr-only">Tìm công việc theo tiêu đề, mô tả hoặc nhãn</span><input id="search" type="search" placeholder="Tìm công việc…" maxlength="200" autocomplete="off"></label><div class="filter-controls"><label><span class="sr-only">Lọc mức ưu tiên</span><select id="priority-filter"><option value="all">Mọi mức ưu tiên</option><option value="high">Ưu tiên cao</option><option value="medium">Ưu tiên vừa</option><option value="low">Ưu tiên thấp</option></select></label><label><span class="sr-only">Lọc hạn hoàn thành</span><select id="due-filter"><option value="all">Mọi hạn hoàn thành</option><option value="overdue">Đã quá hạn</option><option value="open-today">Hôm nay · chưa xong</option><option value="today">Hôm nay · tất cả</option><option value="done">Đã hoàn thành</option><option value="week">7 ngày tới</option><option value="none">Chưa có hạn</option></select></label><button class="button ghost small" type="button" data-action="clear-filters" id="clear-filters" hidden>Xóa bộ lọc</button><span class="toolbar-divider"></span><button class="button secondary" type="button" data-action="new-column">＋ Thêm cột</button><details class="board-tools"><summary class="icon-button" aria-label="Công cụ dữ liệu" title="Công cụ dữ liệu">⋯</summary><div class="tools-menu"><button type="button" data-action="export">Xuất bản sao JSON</button><button type="button" data-action="import">Nhập bản sao JSON</button><button type="button" data-action="sample">Nạp bảng minh họa</button></div></details></div></div>
+        </div><label class="search-field"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg><span class="sr-only">Tìm công việc theo tiêu đề, mô tả hoặc nhãn</span><input id="search" type="search" placeholder="Tìm công việc…" maxlength="200" autocomplete="off"></label><div class="filter-controls"><label><span class="sr-only">Lọc mức ưu tiên</span><select id="priority-filter"><option value="all">Ưu tiên</option><option value="high">Ưu tiên cao</option><option value="medium">Ưu tiên vừa</option><option value="low">Ưu tiên thấp</option></select></label><label><span class="sr-only">Lọc hạn hoàn thành</span><select id="due-filter"><option value="all">Thời hạn</option><option value="overdue">Đã quá hạn</option><option value="open-today">Hôm nay · chưa xong</option><option value="today">Hôm nay · tất cả</option><option value="done">Đã hoàn thành</option><option value="week">7 ngày tới</option><option value="none">Chưa có hạn</option></select></label><button class="button ghost small" type="button" data-action="clear-filters" id="clear-filters" hidden>Xóa bộ lọc</button><span class="toolbar-divider"></span><button class="button secondary" type="button" data-action="new-column">＋ Thêm cột</button><details class="board-tools"><summary class="icon-button" aria-label="Công cụ dữ liệu" title="Công cụ dữ liệu">⋯</summary><div class="tools-menu"><button type="button" data-action="export">Xuất bản sao JSON</button><button type="button" data-action="import">Nhập bản sao JSON</button><button type="button" data-action="sample">Nạp bảng minh họa</button></div></details></div></div>
         <p id="filter-summary" class="filter-summary" role="status"></p>
         <div id="board" class="board" tabindex="-1" aria-label="Bảng Kanban"></div>
         <div class="board-footer"><span>Kéo thả để sắp xếp · Bấm tiêu đề để xem chi tiết · Menu ⋯ có các thao tác bằng bàn phím.</span><span id="column-summary"></span></div>

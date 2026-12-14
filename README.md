@@ -1,5 +1,9 @@
 # Kanban Studio — AC2010
 
+[**Mở Kanban Studio trên GitHub Pages**](https://trinhjnguetenx-arch.github.io/kanban-studio-ac2010/)
+
+Chọn **Theo hạn** để xem công việc theo ngày. Nhấn  để tạo việc hoặc  để tìm kiếm. Nếu chuyển từ trang cũ, hãy xuất JSON ở đó rồi nhập vào trang mới qua menu **⋯**.
+
 Ứng dụng quản lý công việc bằng **HTML, CSS và JavaScript thuần**, không dùng framework hoặc backend ứng dụng.
 
 ## Chạy dự án

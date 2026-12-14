@@ -1,6 +1,6 @@
 KANBAN STUDIO — ĐƯỜNG LINK CHIA SẺ
 
-https://nqt-kanban-studio.peakedfoam2.chatgpt.site
+https://trinhjnguetenx-arch.github.io/kanban-studio-ac2010/
 
 Đã xuất bản ở chế độ công khai: ai có link đều có thể truy cập.
 Không cần bật máy chủ localhost trên máy của bạn để dùng link này.
@@ -8,7 +8,7 @@ Không cần bật máy chủ localhost trên máy của bạn để dùng link 
 Lưu ý: mỗi trình duyệt lưu một bảng công việc và hồ sơ riêng.
 Trang chưa có đồng bộ công việc giữa nhiều người.
 Muốn chuyển bảng đã làm trên localhost sang web:
-1. Ở bản localhost, vào menu dấu ba chấm > Xuất bản sao JSON.
+1. Ở trang cũ hoặc bản localhost, vào menu dấu ba chấm > Xuất bản sao JSON.
 2. Mở đường link trên, vào menu dấu ba chấm > Nhập bản sao JSON.
 3. Chọn file vừa xuất và xác nhận thay bảng.
 Bản sao JSON chỉ gồm cột/task; hồ sơ và email cần nhập lại trên web.
